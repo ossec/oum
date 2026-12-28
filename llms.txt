@@ -1,0 +1,25 @@
+# OUM
+
+> OUM (OSSEC Updater Modified) downloads and applies Atomicorp OSSEC CRS rules and Atomicorp threatfeed updates for community OSSEC HIDS. Version 3.0 also ships `oum-ti`, which reports aggregated community OSSEC `alerts.json` threat intelligence to Atomicorp.
+
+- Project: https://github.com/ossec/oum
+- Website: https://www.ossec.net
+- Documentation: README.md
+- License: GNU Affero General Public License version 3 (LICENSE)
+- Changelog: CHANGELOG.md
+- Current stable version: 3.0.0 (git tag v3.0.0)
+- Previous stable version: 1.0.0 (git tag v1.0.0)
+- Release: https://github.com/ossec/oum/releases/tag/v3.0.0
+- Source tarball: https://github.com/ossec/oum/archive/refs/tags/v3.0.0.tar.gz
+- Installer: https://updates.atomicorp.com/installers/oum
+- Package name: oum
+- Requires: ossec-hids-server, community OSSEC under /var/ossec
+- Not for: Atomic OSSEC, AWP, or ASL hosts
+- Config: /var/ossec/etc/oum.conf
+- Development branch: main
+
+## Docs
+
+- [README.md](README.md): Install, configure, update, and threat-intelligence sharing
+- [CHANGELOG.md](CHANGELOG.md): Release notes for 3.0.0 and earlier public versions
+- [LICENSE](LICENSE): AGPL-3.0 license text
