@@ -1,0 +1,17 @@
+# Name: Atomic Rocket Turtle RPM Repository for CentOS / Red Hat Enterprise Linux 5 - 
+# URL: http://www.atomicrocketturtle.com/
+[atomic]
+name = CentOS / Red Hat Enterprise Linux $releasever - atomic
+mirrorlist = http://updates.atomicorp.com/channels/mirrorlist/atomic/centos-$releasever-$basearch
+enabled = 1
+protect = 0
+gpgkey = file:///etc/pki/rpm-gpg/RPM-GPG-KEY.art.txt
+	file:///etc/pki/rpm-gpg/RPM-GPG-KEY.atomicorp.txt
+gpgcheck = 0
+
+
+[tortix-kernel]
+name = tortix-kernel
+baseurl = http://10.66.6.13/channels/tortix-kernel/centos/5/x86_64/
+enabled = 1
+gpgcheck = 0

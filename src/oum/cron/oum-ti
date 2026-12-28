@@ -1,0 +1,4 @@
+#!/bin/sh
+# Hourly threat-intelligence report for OUM.
+[ -x /usr/sbin/oum-ti ] || exit 0
+/usr/sbin/oum-ti >/dev/null 2>&1

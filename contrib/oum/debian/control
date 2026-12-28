@@ -1,0 +1,13 @@
+Source: oum
+Section: admin
+Priority: optional
+Maintainer: Scott R. Shinn <scott@atomicorp.com>
+Build-Depends: debhelper (>= 10)
+Standards-Version: 4.6.2
+Homepage: https://www.ossec.net
+
+Package: oum
+Architecture: any
+Depends: curl, tar, gzip, debianutils, ossec-hids-server
+Description: OSSEC Updater Modified (OUM)
+ OUM downloads and applies Atomicorp OSSEC rule and threatfeed updates.

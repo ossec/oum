@@ -1,0 +1,4 @@
+RELEASE_VERSION=3.0.0
+DEB_PACKAGES="oum"
+DEB_VERSION="$RELEASE_VERSION"
+CHANGELOG="3.0.0: threat intelligence reporter, Fedora 45, Debian 12, and aarch64/arm64 packaging"
