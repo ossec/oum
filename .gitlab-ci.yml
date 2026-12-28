@@ -1,0 +1,330 @@
+stages:
+  - prep
+  - build
+  - tier1-packaging
+  - arm-packaging
+
+# Build static oum-ti once, then share the binaries with every packaging job.
+prep-ti:
+  stage: prep
+  script:
+    - export PATH="$HOME/.cargo/bin:$PATH"
+    - make ti-prep
+  artifacts:
+    name: "$CI_PIPELINE_ID-oum-ti"
+    expire_in: 1 day
+    paths:
+      - artifacts/oum-ti-x86_64
+      - artifacts/oum-ti-aarch64
+
+
+# Package template for RPM builds (gitlab-build-5 — parity with ossec-hids-3)
+.package_template: &package_definition
+  stage: tier1-packaging
+  needs:
+    - prep-ti
+  before_script:
+    - mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+    - mkdir -p ~/mock
+    - cp mock/* ~/mock/
+    - git clone https://gitlab.dev.atomicorp.com/atomicrocketturtle/buildsys-tools
+    - cp buildsys-tools/* ~/bin/
+    - rm -rf ~/rpmbuild/SOURCES/*
+    - test -x "artifacts/oum-ti-${ARCH}"
+    - make dist-tarball TI_BIN="artifacts/oum-ti-${ARCH}"
+    - cp *.spec ~/rpmbuild/SPECS/
+    - cp SOURCES/* ~/rpmbuild/SOURCES/
+  script:
+    - |
+      # el8, el9, and amzn use legacy key; el10 and fedora use modern key
+      if [[ ${DIST} == el8* || ${DIST} == el9* || ${DIST} == amzn* ]]; then
+        export SIGNING_KEY_NAME="legacy"
+        export SIGNING_KEY_FILE="RPM-GPG-KEY.atomicorp.txt"
+      else
+        export SIGNING_KEY_NAME="modern"
+        export SIGNING_KEY_FILE="RPM-GPG-KEY.atomicorp.2026.txt"
+      fi
+
+      BUILD_SCRIPT="gitlab-build-5.sh"
+
+      if [[ $CI_COMMIT_REF_NAME == "master" ]]; then
+        ${BUILD_SCRIPT} ${DIST} oum.spec ${REPO_PATH_ATOMIC_TESTING} --build-package
+      else
+        ${BUILD_SCRIPT} ${DIST} oum.spec ${REPO_PATH_ATOMIC_BLEEDING} --build-package
+      fi
+
+el9-x86_64:
+  <<: *package_definition
+  stage: build
+  variables:
+    DIST: el9-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/rocky/9/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/rocky/9/x86_64/
+
+el9-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: el9-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/rocky/9/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/rocky/9/aarch64/
+
+el10-x86_64:
+  <<: *package_definition
+  stage: build
+  variables:
+    DIST: el10-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/rocky/10/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/rocky/10/x86_64/
+
+el10-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: el10-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/rocky/10/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/rocky/10/aarch64/
+
+el8-x86_64:
+  <<: *package_definition
+  stage: build
+  variables:
+    DIST: el8-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/centos/8/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/centos/8/x86_64/
+
+el8-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: el8-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/centos/8/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/centos/8/aarch64/
+
+amzn2023-x86_64:
+  <<: *package_definition
+  stage: build
+  variables:
+    DIST: amzn2023-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/amazon/2023/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/amazon/2023/x86_64/
+
+amzn2023-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: amzn2023-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/amazon/2023/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/amazon/2023/aarch64/
+
+fc43-x86_64:
+  <<: *package_definition
+  variables:
+    DIST: fc43-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/fedora/43/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/fedora/43/x86_64/
+
+fc43-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: fc43-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/fedora/43/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/fedora/43/aarch64/
+
+fc44-x86_64:
+  <<: *package_definition
+  variables:
+    DIST: fc44-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/fedora/44/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/fedora/44/x86_64/
+
+fc44-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: fc44-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/fedora/44/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/fedora/44/aarch64/
+
+fc45-x86_64:
+  <<: *package_definition
+  variables:
+    DIST: fc45-x86_64
+    ARCH: x86_64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/fedora/45/x86_64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/fedora/45/x86_64/
+
+fc45-aarch64:
+  <<: *package_definition
+  stage: arm-packaging
+  variables:
+    DIST: fc45-aarch64
+    ARCH: aarch64
+    REPO_PATH_ATOMIC_TESTING: /mnt/repo/atomic-testing/fedora/45/aarch64/
+    REPO_PATH_ATOMIC_BLEEDING: /mnt/repo/atomic-bleeding/fedora/45/aarch64/
+
+
+# Ubuntu DEB builds (build-debian-3.sh — parity with ossec-hids-3)
+.ubuntu_deb_template: &ubuntu_deb_definition
+  stage: tier1-packaging
+  needs:
+    - prep-ti
+  before_script:
+    - mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+    - rm -rf ~/rpmbuild/SOURCES/*
+    - test -x "artifacts/oum-ti-${ARCH}"
+    - make dist-tarball TI_BIN="artifacts/oum-ti-${ARCH}"
+    - cp *.spec ~/rpmbuild/SPECS/
+    - cp SOURCES/* ~/rpmbuild/SOURCES/
+    - git clone https://gitlab.dev.atomicorp.com/atomicrocketturtle/buildsys-tools
+    - cp buildsys-tools/* ~/bin/
+  script:
+    - |
+      if [[ $CI_COMMIT_REF_NAME == "master" ]]; then
+        REPO=/mnt/repo/atomic-testing/ubuntu/
+      else
+        REPO=/mnt/repo/atomic-bleeding/ubuntu/
+      fi
+      dist=${UBUNTU_CODENAME} arch=${UBUNTU_ARCH} ~/bin/build-debian-3.sh --packages oum oum.spec ${REPO}
+
+.ubuntu_deb_u26_template: &ubuntu_deb_u26_definition
+  stage: tier1-packaging
+  needs:
+    - prep-ti
+  before_script:
+    - mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+    - rm -rf ~/rpmbuild/SOURCES/*
+    - test -x "artifacts/oum-ti-${ARCH}"
+    - make dist-tarball TI_BIN="artifacts/oum-ti-${ARCH}"
+    - cp *.spec ~/rpmbuild/SPECS/
+    - cp SOURCES/* ~/rpmbuild/SOURCES/
+    - git clone https://gitlab.dev.atomicorp.com/atomicrocketturtle/buildsys-tools
+    - cp buildsys-tools/* ~/bin/
+    - sed -i 's|podman build --platform|BUILDAH_ISOLATION=chroot podman build --isolation=chroot --platform|' ~/bin/build-debian-3.sh
+  script:
+    - |
+      if [[ $CI_COMMIT_REF_NAME == "master" ]]; then
+        REPO=/mnt/repo/atomic-testing/ubuntu/
+      else
+        REPO=/mnt/repo/atomic-bleeding/ubuntu/
+      fi
+      dist=resolute arch=${UBUNTU_ARCH} ~/bin/build-debian-3.sh --packages oum oum.spec ${REPO}
+
+# Debian DEB builds (build-debian-3.sh — same flow as Ubuntu)
+.debian_deb_template: &debian_deb_definition
+  stage: tier1-packaging
+  needs:
+    - prep-ti
+  before_script:
+    - mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+    - rm -rf ~/rpmbuild/SOURCES/*
+    - test -x "artifacts/oum-ti-${ARCH}"
+    - make dist-tarball TI_BIN="artifacts/oum-ti-${ARCH}"
+    - cp *.spec ~/rpmbuild/SPECS/
+    - cp SOURCES/* ~/rpmbuild/SOURCES/
+    - git clone https://gitlab.dev.atomicorp.com/atomicrocketturtle/buildsys-tools
+    - cp buildsys-tools/* ~/bin/
+  script:
+    - |
+      if [[ $CI_COMMIT_REF_NAME == "master" ]]; then
+        REPO=/mnt/repo/atomic-testing/debian/
+      else
+        REPO=/mnt/repo/atomic-bleeding/debian/
+      fi
+      dist=${DEBIAN_CODENAME} arch=${DEBIAN_ARCH} ~/bin/build-debian-3.sh --packages oum oum.spec ${REPO}
+
+
+# Ubuntu 24
+u24-x86_64:
+  <<: *ubuntu_deb_definition
+  variables:
+    UBUNTU_CODENAME: noble
+    UBUNTU_ARCH: amd64
+    ARCH: x86_64
+
+u24-aarch64:
+  <<: *ubuntu_deb_definition
+  stage: arm-packaging
+  variables:
+    UBUNTU_CODENAME: noble
+    UBUNTU_ARCH: arm64
+    ARCH: aarch64
+
+# Ubuntu 22
+u22-x86_64:
+  <<: *ubuntu_deb_definition
+  variables:
+    UBUNTU_CODENAME: jammy
+    UBUNTU_ARCH: amd64
+    ARCH: x86_64
+
+u22-aarch64:
+  <<: *ubuntu_deb_definition
+  stage: arm-packaging
+  variables:
+    UBUNTU_CODENAME: jammy
+    UBUNTU_ARCH: arm64
+    ARCH: aarch64
+
+# Ubuntu 26 (Resolute Raccoon)
+u26-x86_64:
+  <<: *ubuntu_deb_u26_definition
+  variables:
+    UBUNTU_ARCH: amd64
+    ARCH: x86_64
+
+u26-aarch64:
+  <<: *ubuntu_deb_u26_definition
+  stage: arm-packaging
+  variables:
+    UBUNTU_ARCH: arm64
+    ARCH: aarch64
+
+# Debian 13
+d13-trixie-x86_64:
+  <<: *debian_deb_definition
+  variables:
+    DEBIAN_CODENAME: trixie
+    DEBIAN_ARCH: amd64
+    ARCH: x86_64
+
+d13-trixie-aarch64:
+  <<: *debian_deb_definition
+  stage: arm-packaging
+  variables:
+    DEBIAN_CODENAME: trixie
+    DEBIAN_ARCH: arm64
+    ARCH: aarch64
+
+# Debian 12
+d12-bookworm-x86_64:
+  <<: *debian_deb_definition
+  variables:
+    DEBIAN_CODENAME: bookworm
+    DEBIAN_ARCH: amd64
+    ARCH: x86_64
+
+d12-bookworm-aarch64:
+  <<: *debian_deb_definition
+  stage: arm-packaging
+  variables:
+    DEBIAN_CODENAME: bookworm
+    DEBIAN_ARCH: arm64
+    ARCH: aarch64
+
+
+# EOL targets retained as comments for history (ossec-hids-3 style)
+# el7, Ubuntu xenial/bionic/focal, Debian buster/bullseye, Fedora 37/38/41/42

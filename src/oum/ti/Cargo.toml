@@ -1,0 +1,20 @@
+[package]
+name = "oum-ti"
+version = "3.0.0"
+edition = "2021"
+license = "AGPL-3.0"
+description = "OUM threat intelligence reporter"
+
+[[bin]]
+name = "oum-ti"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+panic = "abort"

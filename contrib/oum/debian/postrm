@@ -1,0 +1,21 @@
+#!/bin/bash
+# postrm script for oum
+# Scott R. Shinn <scott@atomicorp.com>
+
+set -e
+
+case "$1" in
+    purge)
+        # Config is marked as a conffile; remove leftover copies on purge only.
+        rm -f /var/ossec/etc/oum.conf || true
+        rmdir /usr/share/licenses/oum 2>/dev/null || true
+        ;;
+    remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+    *)
+        echo "postrm called with unknown argument \`$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

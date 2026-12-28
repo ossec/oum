@@ -1,0 +1,8 @@
+oum (3.0.0-1) unstable; urgency=medium
+
+  * Add Debian 12 and arm64 packaging support
+  * Install packages with apt-get from oum install
+  * Add oum-ti Rust reporter for OSSEC alert threat intelligence
+  * Ship a static oum-ti binary built once in the pipeline prep stage
+
+ -- Scott R. Shinn <scott@atomicorp.com>  Tue, 22 Dec 2026 12:00:00 -0500

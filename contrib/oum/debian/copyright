@@ -1,0 +1,27 @@
+This work was packaged for Ubuntu by:
+
+    Scott Shinn <scott@atomicorp.com> on Mon, 5 Jun 2017 16:07:15 +0000
+
+It was downloaded from:
+
+    http://www.ossec.net 
+
+Upstream Authors:
+
+    ddpbsd@gmail.com
+    scott@atomicorp.com
+
+Copyright:
+
+    GNU General Public License version 2.    
+
+License:
+
+    GNU General Public License version 2.
+
+The Ubuntu packaging is:
+
+    Copyright (C) 2017 Scott R. Shinn <scott@atomicorp.com>
+
+and is licensed under the GPL version 2,
+see "/usr/share/common-licenses/GPL-2".
